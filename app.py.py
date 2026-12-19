@@ -277,18 +277,18 @@ def init_db() -> None:
 
 PRODUCTS = [
     # name, category, cost, sale price, opening stock, low-stock level
-    ("Basmati Rice 5kg", "Grocery", 1450, 1650, 60, 10),
-    ("Cooking Oil 1L", "Grocery", 520, 580, 80, 15),
-    ("Tea Pack 475g", "Grocery", 640, 720, 50, 10),
-    ("Sugar 1kg", "Grocery", 140, 160, 120, 20),
-    ("Hand Soap", "Personal Care", 90, 130, 70, 15),
-    ("Shampoo Bottle", "Personal Care", 280, 360, 45, 10),
-    ("Notebook A4", "Stationery", 110, 160, 90, 20),
-    ("Pen Pack (10)", "Stationery", 150, 220, 60, 10),
-    ("Phone Charger", "Electronics", 350, 550, 30, 5),
-    ("Earphones", "Electronics", 420, 690, 25, 5),
-    ("Handmade Candle", "Home Made", 180, 350, 40, 8),
-    ("Embroidered Scarf", "Home Made", 650, 1200, 20, 4),
+    ("Basmati Rice 5kg", "Grocery", 1350, 1650, 60, 10),
+    ("Cooking Oil 1L", "Grocery", 480, 580, 80, 15),
+    ("Tea Pack 475g", "Grocery", 560, 720, 50, 10),
+    ("Sugar 1kg", "Grocery", 125, 160, 120, 20),
+    ("Hand Soap", "Personal Care", 70, 130, 70, 15),
+    ("Shampoo Bottle", "Personal Care", 220, 360, 45, 10),
+    ("Notebook A4", "Stationery", 80, 160, 90, 20),
+    ("Pen Pack (10)", "Stationery", 100, 220, 60, 10),
+    ("Phone Charger", "Electronics", 280, 550, 30, 5),
+    ("Earphones", "Electronics", 300, 690, 25, 5),
+    ("Handmade Candle", "Home Made", 120, 350, 40, 8),
+    ("Embroidered Scarf", "Home Made", 450, 1200, 20, 4),
 ]
 
 CUSTOMERS = [
@@ -304,12 +304,12 @@ CUSTOMERS = [
 
 # title, category, amount, days ago
 EXPENSES = [
-    ("Shop rent", "Rent", 25000, 28),
-    ("Electricity bill", "Electricity & Utilities", 6500, 20),
+    ("Shop rent", "Rent", 12000, 28),
+    ("Electricity bill", "Electricity & Utilities", 3500, 20),
     ("Delivery charges", "Transport", 1800, 14),
     ("Packaging bags", "Packaging", 1200, 10),
     ("Social media ads", "Marketing", 2500, 6),
-    ("Helper salary", "Salaries", 15000, 3),
+    ("Helper salary", "Salaries", 6000, 3),
 ]
 
 
@@ -1181,38 +1181,178 @@ CARD_COLORS = {
 
 CSS = """
 <style>
-.block-container { padding-top: 2rem; padding-bottom: 3rem; max-width: 1280px; }
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css');
 
-.sw-header { margin-bottom: 0.6rem; }
-.sw-header h1 { font-size: 1.9rem; margin: 0; color: #0F172A; font-weight: 700; }
-.sw-header p  { margin: 2px 0 0 0; color: #64748B; font-size: 0.95rem; }
-
-.sw-card {
-    background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px;
-    padding: 14px 18px; margin-bottom: 12px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06); border-left: 5px solid #0F766E;
+:root {
+    --sw-primary: #0F766E;
+    --sw-primary-2: #14B8A6;
+    --sw-dark: #0B3B3A;
+    --sw-text: #0F172A;
+    --sw-muted: #64748B;
+    --sw-border: #E2E8F0;
+    --sw-bg: #F4F7FA;
 }
-.sw-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em;
-            color: #64748B; font-weight: 600; }
-.sw-value { font-size: 1.55rem; font-weight: 700; color: #0F172A; line-height: 1.25; }
-.sw-hint  { font-size: 0.78rem; color: #64748B; }
 
-.sw-brand { padding: 4px 0 10px 0; }
-.sw-brand .name { font-size: 1.45rem; font-weight: 800; color: #0F766E; }
-.sw-brand .tag  { font-size: 0.8rem; color: #64748B; }
+/* ---------- page ---------- */
+.stApp { background: var(--sw-bg); font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
+h1, h2, h3, h4, h5, h6, p, label, button, input, textarea { font-family: inherit; }
+.block-container { padding-top: 1.2rem; padding-bottom: 3rem; max-width: 1280px; }
+header[data-testid="stHeader"] { background: transparent; }
+#MainMenu, footer, .stDeployButton, [data-testid="stAppDeployButton"] { visibility: hidden; }
+h2, h3 { color: var(--sw-text); font-weight: 700; letter-spacing: -0.01em; }
 
+/* ---------- hero banner (like a Bootstrap jumbotron) ---------- */
+.sw-hero {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    background: linear-gradient(120deg, #0B3B3A 0%, #0F766E 55%, #14B8A6 100%);
+    border-radius: 20px; padding: 20px 26px; margin: 0 0 18px 0;
+    box-shadow: 0 10px 28px rgba(15, 118, 110, 0.25); color: #fff;
+}
+.sw-hero-icon {
+    width: 54px; height: 54px; border-radius: 16px; background: rgba(255,255,255,0.18);
+    display: flex; align-items: center; justify-content: center; font-size: 1.7rem;
+}
+.sw-hero-text { flex: 1; min-width: 180px; }
+.sw-hero h1 { font-size: 1.7rem; margin: 0; font-weight: 800; color: #fff; line-height: 1.2; padding: 0; }
+.sw-hero p  { margin: 3px 0 0 0; color: rgba(255,255,255,0.85); font-size: 0.95rem; }
+.sw-hero-date {
+    background: rgba(255,255,255,0.16); border-radius: 999px; padding: 6px 14px;
+    font-size: 0.82rem; font-weight: 600; white-space: nowrap;
+}
+
+/* ---------- KPI cards (like Bootstrap cards) ---------- */
+.sw-kpi {
+    display: flex; align-items: center; gap: 12px; background: #fff;
+    border: 1px solid var(--sw-border); border-radius: 18px; padding: 16px 18px;
+    margin-bottom: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+.sw-kpi:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(15, 23, 42, 0.10); }
+.sw-kpi-icon {
+    width: 42px; height: 42px; flex: 0 0 42px; border-radius: 13px;
+    display: flex; align-items: center; justify-content: center; font-size: 1.35rem;
+}
+.sw-kpi-body { min-width: 0; }
+.sw-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em;
+            color: var(--sw-muted); font-weight: 700; }
+.sw-value { font-size: clamp(1.05rem, 0.9vw + 0.75rem, 1.5rem); font-weight: 800; color: var(--sw-text);
+            line-height: 1.25; white-space: nowrap; }
+.sw-hint  { font-size: 0.76rem; color: var(--sw-muted); }
+
+/* ---------- panels (bordered containers become white cards) ---------- */
+div[data-testid="stVerticalBlockBorderWrapper"]:has(> div > div[data-testid="stVerticalBlock"]) {
+    border-radius: 18px;
+}
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    background: #fff; border-color: var(--sw-border) !important; border-radius: 18px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+}
+
+/* ---------- tables with badges (like Bootstrap tables) ---------- */
+.sw-table-wrap { overflow: auto; background: #fff; border: 1px solid var(--sw-border);
+                 border-radius: 16px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+                 margin-bottom: 10px; }
+.sw-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.sw-table th { position: sticky; top: 0; background: #F8FAFC; color: var(--sw-muted);
+               font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em;
+               text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--sw-border);
+               white-space: nowrap; }
+.sw-table td { padding: 10px 14px; border-bottom: 1px solid #F1F5F9; color: var(--sw-text);
+               white-space: nowrap; }
+.sw-table tbody tr:hover { background: #F0FDFA; }
+.sw-table tbody tr:last-child td { border-bottom: none; }
+
+.sw-badge { display: inline-block; padding: 3px 11px; border-radius: 999px;
+            font-size: 0.74rem; font-weight: 700; }
+.sw-b-success { background: #DCFCE7; color: #15803D; }
+.sw-b-warn    { background: #FEF3C7; color: #B45309; }
+.sw-b-danger  { background: #FEE2E2; color: #B91C1C; }
+.sw-b-info    { background: #DBEAFE; color: #1D4ED8; }
+.sw-b-muted   { background: #E2E8F0; color: #475569; }
+
+/* ---------- sidebar ---------- */
+section[data-testid="stSidebar"] {
+    background: linear-gradient(185deg, #0B3B3A 0%, #0F766E 100%);
+}
+section[data-testid="stSidebar"] hr { border-color: rgba(255,255,255,0.18); }
+.sw-brand { display: flex; align-items: center; gap: 12px; padding: 6px 4px 14px 4px; }
+.sw-brand .logo { width: 44px; height: 44px; border-radius: 14px; background: rgba(255,255,255,0.18);
+                  display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: #fff; }
+.sw-brand .name { font-size: 1.25rem; font-weight: 800; color: #fff; line-height: 1.1; }
+.sw-brand .tag  { font-size: 0.74rem; color: rgba(255,255,255,0.75); }
+
+section[data-testid="stSidebar"] div[role="radiogroup"] { gap: 4px; }
 section[data-testid="stSidebar"] div[role="radiogroup"] label {
-    padding: 7px 10px; border-radius: 10px; width: 100%;
+    padding: 9px 12px; border-radius: 12px; width: 100%; margin: 0;
+    transition: background .15s ease;
 }
-section[data-testid="stSidebar"] div[role="radiogroup"] label:hover { background: #E2E8F0; }
+section[data-testid="stSidebar"] label[data-testid="stRadioOption"] > div > div:first-child { display: none; }
+section[data-testid="stSidebar"] div[role="radiogroup"] label p { color: #E6FFFB; font-weight: 600; font-size: 0.95rem; }
+section[data-testid="stSidebar"] div[role="radiogroup"] label:hover { background: rgba(255,255,255,0.12); }
+section[data-testid="stSidebar"] label[data-testid="stRadioOption"][data-selected="true"],
+section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
+    background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+}
+section[data-testid="stSidebar"] label[data-testid="stRadioOption"][data-selected="true"] p,
+section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) p { color: var(--sw-primary); }
+section[data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color: rgba(255,255,255,0.8); }
+section[data-testid="stSidebar"] div[data-testid="stExpander"] details { background: rgba(255,255,255,0.10); border-color: rgba(255,255,255,0.25); border-radius: 14px; }
+section[data-testid="stSidebar"] div[data-testid="stExpander"] summary { color: #fff; }
+section[data-testid="stSidebar"] div[data-testid="stExpander"] summary [data-testid="stIconMaterial"] { color: #fff; }
+section[data-testid="stSidebar"] details summary p { color: #fff; font-weight: 600; }
+section[data-testid="stSidebar"] details label p { color: #E6FFFB; }
 
-button[kind^="primary"], button[data-testid^="stBaseButton-primary"] { background: #0F766E; border-color: #0F766E; color: #fff; }
-div[data-testid="stTabs"] button[role="tab"] { font-weight: 600; }
+/* ---------- tabs as pills ---------- */
+div[role="tablist"], div[data-baseweb="tab-list"] {
+    gap: 6px; background: #E4EAF0; padding: 5px; border-radius: 14px;
+    width: fit-content; max-width: 100%; border-bottom: none !important;
+}
+div[data-testid="stTabs"] [data-orientation="horizontal"] { border-bottom: none !important; }
+.react-aria-SelectionIndicator, div[data-baseweb="tab-highlight"], div[data-baseweb="tab-border"] { display: none !important; }
+div[data-testid="stTab"], button[role="tab"] { border-radius: 10px; padding: 6px 16px; }
+div[data-testid="stTab"] p, button[role="tab"] p { font-weight: 600; color: var(--sw-muted); margin: 0; }
+div[data-testid="stTab"][aria-selected="true"], button[role="tab"][aria-selected="true"] {
+    background: #fff; box-shadow: 0 2px 8px rgba(15,23,42,0.10);
+}
+div[data-testid="stTab"][aria-selected="true"] p, button[role="tab"][aria-selected="true"] p { color: var(--sw-primary); }
 
+/* ---------- buttons, inputs, alerts ---------- */
+.stButton > button, .stDownloadButton > button, [data-testid="stFormSubmitButton"] > button {
+    border-radius: 12px; font-weight: 600; padding: 0.45rem 1.1rem;
+}
+button[kind^="primary"], button[data-testid^="stBaseButton-primary"] {
+    background: linear-gradient(120deg, #0F766E, #14B8A6); border: none; color: #fff;
+    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.30);
+}
+button[kind^="primary"]:hover, button[data-testid^="stBaseButton-primary"]:hover { filter: brightness(1.06); color: #fff; }
+div[data-baseweb="input"], div[data-baseweb="select"] > div, div[data-baseweb="textarea"] { border-radius: 12px; }
+div[data-testid="stAlert"] { border-radius: 14px; }
+div[data-testid="stForm"] { background: #fff; border-radius: 18px; border-color: var(--sw-border); }
+div[data-testid="stExpander"] details { border-radius: 14px; background: #fff; }
+
+/* ---------- theme colour for checkboxes, toggles and radio buttons ---------- */
+div[data-testid="stCheckbox"] label[data-selected="true"] > div:nth-of-type(1),
+div[data-testid="stToggle"] label[data-selected="true"] > div:nth-of-type(1) {
+    background: var(--sw-primary) !important; border-color: var(--sw-primary) !important;
+}
+label[data-testid="stRadioOption"][data-selected="true"] > div > div:first-child {
+    border-color: var(--sw-primary) !important; background-color: var(--sw-primary) !important;
+}
+label[data-testid="stRadioOption"][data-selected="true"] > div > div:first-child > div {
+    background-color: #fff !important;
+}
+
+/* ---------- phones ---------- */
 @media (max-width: 640px) {
-    .block-container { padding: 1rem 0.8rem 3rem 0.8rem; }
-    .sw-header h1 { font-size: 1.5rem; }
+    .block-container { padding: 0.8rem 0.7rem 3rem 0.7rem; }
+    .sw-hero { padding: 16px 16px; border-radius: 16px; gap: 12px; }
+    .sw-hero h1 { font-size: 1.3rem; }
+    .sw-hero-icon { width: 44px; height: 44px; font-size: 1.4rem; }
+    .sw-hero-date { display: none; }
     .sw-value { font-size: 1.3rem; }
+    .sw-kpi { padding: 13px 14px; }
 }
 </style>
 """
@@ -1224,26 +1364,53 @@ def inject_css() -> None:
 
 def sidebar_brand() -> None:
     st.markdown(
-        f'<div class="sw-brand"><div class="name">{config.APP_ICON} {config.APP_NAME}</div>'
-        f'<div class="tag">{config.APP_TAGLINE}</div></div>',
+        f'<div class="sw-brand"><div class="logo"><i class="bi bi-bag-check-fill"></i></div>'
+        f'<div><div class="name">{config.APP_NAME}</div>'
+        f'<div class="tag">{config.APP_TAGLINE}</div></div></div>',
         unsafe_allow_html=True,
     )
 
 
-def page_header(title: str, subtitle: str = "") -> None:
+def page_header(title: str, subtitle: str = "", icon: str = "grid-1x2") -> None:
+    today = date.today().strftime("%a, %d %b %Y")
     st.markdown(
-        f'<div class="sw-header"><h1>{title}</h1><p>{subtitle}</p></div>',
+        f'<div class="sw-hero"><div class="sw-hero-icon"><i class="bi bi-{icon}"></i></div>'
+        f'<div class="sw-hero-text"><h1>{title}</h1><p>{subtitle}</p></div>'
+        f'<div class="sw-hero-date"><i class="bi bi-calendar3"></i>&nbsp; {today}</div></div>',
         unsafe_allow_html=True,
     )
+
+
+# Icon for each card (matched by its label). Icons come from Bootstrap Icons.
+CARD_ICONS = {
+    "Sales": "cash-stack",
+    "Estimated profit": "graph-up-arrow",
+    "Expenses": "receipt",
+    "Customers": "people-fill",
+    "Products": "box-seam",
+    "Pending orders": "hourglass-split",
+    "Low stock": "exclamation-triangle",
+    "Units in stock": "boxes",
+    "Stock value (cost)": "tag",
+    "Stock value (retail)": "currency-exchange",
+    "Needs attention": "bell",
+    "Cost of goods": "basket",
+    "Gross profit": "piggy-bank",
+    "Estimated net profit": "wallet2",
+    "Profit margin": "percent",
+}
 
 
 def metric_card(label: str, value: str, hint: str = "", tone: str = "teal") -> str:
     color = CARD_COLORS.get(tone, CARD_COLORS["teal"])
+    icon = CARD_ICONS.get(label, "bar-chart")
     return (
-        f'<div class="sw-card" style="border-left-color:{color}">'
-        f'<div class="sw-label">{label}</div>'
+        f'<div class="sw-kpi">'
+        f'<div class="sw-kpi-icon" style="background:{color}1F;color:{color}">'
+        f'<i class="bi bi-{icon}"></i></div>'
+        f'<div class="sw-kpi-body"><div class="sw-label">{label}</div>'
         f'<div class="sw-value">{value}</div>'
-        f'<div class="sw-hint">{hint or "&nbsp;"}</div></div>'
+        f'<div class="sw-hint">{hint or "&nbsp;"}</div></div></div>'
     )
 
 
@@ -1255,6 +1422,43 @@ def metric_row(items: list) -> None:
         hint = item[2] if len(item) > 2 else ""
         tone = item[3] if len(item) > 3 else "teal"
         col.markdown(metric_card(label, value, hint, tone), unsafe_allow_html=True)
+
+
+BADGE_CLASSES = {
+    "pending": "sw-b-warn", "processing": "sw-b-info", "completed": "sw-b-success",
+    "cancelled": "sw-b-danger", "in stock": "sw-b-success", "low stock": "sw-b-warn",
+    "out of stock": "sw-b-danger",
+}
+
+
+def html_table(df: pd.DataFrame, badges=(), height: int = 440, max_rows: int = 300) -> None:
+    """A good-looking scrollable table. Columns named in `badges` become coloured pills."""
+    if df is None or df.empty:
+        st.info("Nothing to show.")
+        return
+
+    def clean(value) -> str:  # make text safe to put inside HTML
+        return html.escape(str(value)).replace("$", "&#36;")
+
+    shown = df.head(max_rows)
+    head = "".join(f"<th>{clean(c)}</th>" for c in shown.columns)
+    rows = []
+    for record in shown.itertuples(index=False):
+        cells = []
+        for column, value in zip(shown.columns, record):
+            if column in badges:
+                css = BADGE_CLASSES.get(str(value).lower(), "sw-b-muted")
+                cells.append(f'<td><span class="sw-badge {css}">{clean(value)}</span></td>')
+            else:
+                cells.append(f"<td>{clean(value)}</td>")
+        rows.append("<tr>" + "".join(cells) + "</tr>")
+    st.markdown(
+        f'<div class="sw-table-wrap" style="max-height:{height}px"><table class="sw-table">'
+        f'<thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>',
+        unsafe_allow_html=True,
+    )
+    if len(df) > max_rows:
+        st.caption(f"Showing the first {max_rows} of {len(df)} rows.")
 
 
 # ==========================================================================
@@ -1678,7 +1882,7 @@ def fallback_text(product: str, price, language: str, details: str = "") -> str:
 # Overview: sales, orders, customers, products and profit.
 
 def render_dashboard() -> None:
-    page_header("Dashboard", "Your shop at a glance")
+    page_header("Dashboard", "Your shop at a glance", "speedometer2")
     show_flash()
 
     period = st.selectbox("Period", PERIOD_OPTIONS, index=2, key="dash_period")
@@ -1706,14 +1910,14 @@ def render_dashboard() -> None:
                    "Open **Inventory** to see them.")
 
     left, right = st.columns([2, 1])
-    with left:
+    with left, st.container(border=True):
         st.subheader("Sales trend")
         fig = sales_trend(daily_overview(start, end))
         if fig:
             show_chart(fig)
         else:
             st.info("No sales in this period yet.")
-    with right:
+    with right, st.container(border=True):
         st.subheader("Orders by status")
         fig = status_donut(status_counts())
         if fig:
@@ -1722,7 +1926,7 @@ def render_dashboard() -> None:
             st.info("No orders yet.")
 
     left, right = st.columns(2)
-    with left:
+    with left, st.container(border=True):
         st.subheader("Top products")
         top = top_products(start, end)
         fig = top_products_chart(top)
@@ -1730,7 +1934,7 @@ def render_dashboard() -> None:
             show_chart(fig)
         else:
             st.info("No product sales in this period.")
-    with right:
+    with right, st.container(border=True):
         st.subheader("Recent orders")
         recent = recent_orders()
         if recent.empty:
@@ -1738,7 +1942,7 @@ def render_dashboard() -> None:
         else:
             recent = format_money_columns(recent, ["total"])
             recent.columns = ["Order #", "Customer", "Status", "Total", "Date"]
-            show_table(recent)
+            html_table(recent, badges=["Status"], height=330)
 
 
 # ==========================================================================
@@ -1748,7 +1952,7 @@ def render_dashboard() -> None:
 # Add, edit, delete and search products.
 
 def render_products() -> None:
-    page_header("Products", "Add, edit, delete and search your products")
+    page_header("Products", "Add, edit, delete and search your products", "box-seam")
     show_flash()
     tab_list, tab_add, tab_edit = st.tabs(["📋 All products", "➕ Add product", "✏️ Edit / Delete"])
     with tab_list:
@@ -1774,7 +1978,7 @@ def _products_list_tab() -> None:
     view = df[["name", "category", "cost_price", "sale_price", "margin_pct", "stock", "status"]]
     view = format_money_columns(view, ["cost_price", "sale_price"])
     view.columns = ["Product", "Category", "Cost", "Price", "Margin %", "Stock", "Status"]
-    show_table(view)
+    html_table(view, badges=["Status"])
 
 
 def _products_add_tab() -> None:
@@ -1866,7 +2070,7 @@ def _products_edit_tab() -> None:
 # Stock levels, low-stock alerts and stock adjustments.
 
 def render_inventory() -> None:
-    page_header("Inventory", "Track stock and get low-stock alerts")
+    page_header("Inventory", "Track stock and get low-stock alerts", "boxes")
     show_flash()
 
     summary = get_inventory_summary()
@@ -1885,7 +2089,7 @@ def render_inventory() -> None:
         with st.expander("See low-stock products", expanded=True):
             view = low[["name", "category", "stock", "low_stock_level", "status"]].copy()
             view.columns = ["Product", "Category", "Stock", "Alert level", "Status"]
-            show_table(view)
+            html_table(view, badges=["Status"], height=320)
 
     tab_levels, tab_adjust, tab_history = st.tabs(["📦 Stock levels", "🔧 Adjust stock", "🕘 History"])
 
@@ -1899,7 +2103,7 @@ def render_inventory() -> None:
         else:
             view = df[["name", "category", "stock", "low_stock_level", "status"]].copy()
             view.columns = ["Product", "Category", "Stock", "Alert level", "Status"]
-            show_table(view)
+            html_table(view, badges=["Status"], height=320)
 
     with tab_adjust:
         _inventory_adjust_tab()
@@ -1947,7 +2151,7 @@ def _inventory_adjust_tab() -> None:
 # Create orders, manage statuses. Stock is updated safely by order_service.
 
 def render_orders() -> None:
-    page_header("Orders", "Create orders and track their status")
+    page_header("Orders", "Create orders and track their status", "cart-check")
     show_flash()
     tab_new, tab_all = st.tabs(["🛒 New order", "📑 All orders"])
     with tab_new:
@@ -2052,7 +2256,7 @@ def _orders_all_orders_tab() -> None:
     view = format_money_columns(df, ["total"])
     view = view[["id", "date", "customer", "items", "total", "status"]]
     view.columns = ["Order #", "Date", "Customer", "Items", "Total", "Status"]
-    show_table(view)
+    html_table(view, badges=["Status"], height=400)
 
     st.divider()
     st.markdown("#### Manage an order")
@@ -2108,7 +2312,7 @@ def _orders_all_orders_tab() -> None:
 # Store and manage customer records.
 
 def render_customers() -> None:
-    page_header("Customers", "Keep your customer records in one place")
+    page_header("Customers", "Keep your customer records in one place", "people")
     show_flash()
     tab_list, tab_add, tab_edit = st.tabs(["👥 All customers", "➕ Add customer", "✏️ Edit / Delete"])
     with tab_list:
@@ -2192,7 +2396,7 @@ def _customers_edit_tab() -> None:
     else:
         history = format_money_columns(history, ["total"])
         history.columns = ["Order #", "Date", "Status", "Total"]
-        show_table(history)
+        html_table(history, badges=["Status"], height=300)
 
     st.divider()
     st.markdown("**Delete this customer**")
@@ -2219,7 +2423,7 @@ def _csv(df) -> bytes:
 
 
 def render_finance() -> None:
-    page_header("Finance & Reports", "Track sales, expenses and estimated profit")
+    page_header("Finance & Reports", "Track sales, expenses and estimated profit", "graph-up-arrow")
     show_flash()
 
     choice = st.selectbox("Period", PERIOD_OPTIONS + ["Custom range"], index=2, key="fin_period")
@@ -2269,14 +2473,14 @@ def _finance_overview_tab(start: str, end: str) -> None:
         st.info("No sales or expenses in this period.")
 
     left, right = st.columns(2)
-    with left:
+    with left, st.container(border=True):
         st.subheader("Expenses by category")
         fig = expense_donut(expenses_by_category(start, end))
         if fig:
             show_chart(fig)
         else:
             st.info("No expenses in this period.")
-    with right:
+    with right, st.container(border=True):
         st.subheader("Best-selling products")
         top = top_products(start, end)
         fig = top_products_chart(top)
@@ -2367,7 +2571,7 @@ QUICK_QUESTIONS = [
 
 
 def render_ai_assistant() -> None:
-    page_header("AI Business Assistant", "Get advice based on your own shop data")
+    page_header("AI Business Assistant", "Get advice based on your own shop data", "robot")
 
     st.subheader("💡 Smart insights")
     st.caption("These tips are calculated from your data and work even without AI.")
@@ -2431,7 +2635,7 @@ CUSTOM = "✏️ Type my own product"
 
 
 def render_ai_marketing() -> None:
-    page_header("AI Marketing Assistant", "Captions, descriptions and promotions in English, Urdu and Roman Urdu")
+    page_header("AI Marketing Assistant", "Captions, descriptions and promotions in English, Urdu and Roman Urdu", "megaphone")
 
     if not is_ai_available():
         st.info("AI is off (no Groq key found). You can still generate a simple ready-made "
