@@ -56,11 +56,12 @@ class config:
         "Other",
     ]
 
-    # Groq AI models. The first one is tried first, the second is a backup.
+    # Groq AI models. The first one is tried first, the others are backups.
     # You can override the model by adding GROQ_MODEL to your Streamlit secrets.
+    # Free OpenAI open models hosted by Groq (gpt-oss). Tried in this order.
     GROQ_DEFAULT_MODEL = "openai/gpt-oss-120b"
-GROQ_DEFAULT_MODEL = "openai/gpt-oss-20b"
-GROQ_FALLBACK_MODEL = "openai/gpt-oss-20b"
+    GROQ_FALLBACK_MODEL = "openai/gpt-oss-20b"
+    GROQ_BACKUP_MODEL = "llama-3.3-70b-versatile"
 
     # Chart colours (used everywhere so the app looks consistent)
     COLORS = {
@@ -1411,16 +1412,29 @@ def chat(messages: list, temperature: float = 0.4, max_tokens: int = 900) -> str
         raise AIUnavailableError("The 'groq' package is not installed.")
 
     client = Groq(api_key=key, timeout=30.0, max_retries=1)
-    models = [_secret("GROQ_MODEL") or config.GROQ_DEFAULT_MODEL, config.GROQ_FALLBACK_MODEL]
+    wanted = [_secret("GROQ_MODEL"), config.GROQ_DEFAULT_MODEL,
+              config.GROQ_FALLBACK_MODEL, config.GROQ_BACKUP_MODEL]
+    models = []
+    for name in wanted:  # remove empty and duplicate names, keep the order
+        if name and name not in models:
+            models.append(name)
 
     last_problem = "unknown problem"
     for model in models:
         try:
+            options = {}
+            tokens = max_tokens
+            if model.startswith("openai/gpt-oss"):
+                # gpt-oss "thinks" before answering. Keep thinking short and leave
+                # enough room so the real answer is not cut off.
+                options["extra_body"] = {"reasoning_effort": "low"}
+                tokens = max(max_tokens * 2, 1500)
             response = client.chat.completions.create(
                 model=model,
                 messages=messages,
                 temperature=temperature,
-                max_tokens=max_tokens,
+                max_tokens=tokens,
+                **options,
             )
             text = (response.choices[0].message.content or "").strip()
             if text:
