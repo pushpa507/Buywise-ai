@@ -59,7 +59,7 @@ class config:
     # Groq AI models. The first one is tried first, the second is a backup.
     # You can override the model by adding GROQ_MODEL to your Streamlit secrets.
     GROQ_DEFAULT_MODEL = "openai/gpt-oss-120b"
-GROQ_FALLBACK_MODEL = "openai/gpt-oss-20b"
+GROQ_DEFAULT_MODEL = "openai/gpt-oss-20b"
 GROQ_FALLBACK_MODEL = "openai/gpt-oss-20b"
 
     # Chart colours (used everywhere so the app looks consistent)
