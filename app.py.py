@@ -13,7 +13,7 @@ Sections in this file (use Ctrl+F to jump to them):
 
 import html
 import os
-import random
+import re
 import sqlite3
 import tempfile
 from contextlib import contextmanager
@@ -310,6 +310,9 @@ EXPENSES = [
     ("Packaging bags", "Packaging", 1200, 10),
     ("Social media ads", "Marketing", 2500, 6),
     ("Helper salary", "Salaries", 6000, 3),
+    ("Shop rent", "Rent", 12000, 58),
+    ("Electricity bill", "Electricity & Utilities", 3200, 50),
+    ("Delivery charges", "Transport", 1500, 44),
 ]
 
 
@@ -330,6 +333,7 @@ def seed_demo_data() -> bool:
         products = []  # (id, name, cost, price)
         stock_left = {}
         for name, cat, cost, price, stock, low in PRODUCTS:
+            stock = stock * 2  # enough stock for two months of demo sales
             cur = conn.execute(
                 "INSERT INTO products (name, category, cost_price, sale_price, stock,"
                 " low_stock_level, created_at) VALUES (?,?,?,?,?,?,?)",
@@ -354,10 +358,11 @@ def seed_demo_data() -> bool:
             )
             customer_ids.append(cur.lastrowid)
 
-        # Orders spread over the last 30 days (oldest first)
+        # Orders spread over the last 60 days (oldest first)
         planned = []
-        for _ in range(45):
-            days_ago = rng.randint(0, 29)
+        day_pool = ([rng.randint(30, 59) for _ in range(36)] + [rng.randint(8, 29) for _ in range(38)]
+                    + [rng.randint(0, 6) for _ in range(11)])  # a growing business
+        for days_ago in day_pool:
             when = now - timedelta(days=days_ago, hours=rng.randint(0, 9),
                                    minutes=rng.randint(0, 59))
             planned.append(when)
@@ -1223,7 +1228,7 @@ h2, h3 { color: var(--sw-text); font-weight: 700; letter-spacing: -0.01em; }
 
 /* ---------- KPI cards (like Bootstrap cards) ---------- */
 .sw-kpi {
-    display: flex; align-items: center; gap: 12px; background: #fff;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #fff;
     border: 1px solid var(--sw-border); border-radius: 18px; padding: 16px 18px;
     margin-bottom: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
     transition: transform .15s ease, box-shadow .15s ease;
@@ -1344,6 +1349,77 @@ label[data-testid="stRadioOption"][data-selected="true"] > div > div:first-child
     background-color: #fff !important;
 }
 
+/* ---------- extra polish ---------- */
+@keyframes swFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.sw-hero, .sw-kpi, .sw-insight, .sw-tip, .sw-welcome { animation: swFade .4s ease both; }
+.sw-hero { position: relative; overflow: hidden; }
+.sw-hero::after { content: ""; position: absolute; right: -50px; top: -70px; width: 240px; height: 240px;
+                  border-radius: 50%; background: rgba(255,255,255,0.08); }
+.sw-hero::before { content: ""; position: absolute; right: 120px; bottom: -90px; width: 180px; height: 180px;
+                   border-radius: 50%; background: rgba(255,255,255,0.06); }
+
+.sw-value-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sw-delta { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.sw-delta.good { background: #DCFCE7; color: #15803D; }
+.sw-delta.bad  { background: #FEE2E2; color: #B91C1C; }
+.sw-kpi-body { flex: 1; }
+.sw-spark { flex: 0 0 100%; width: 100%; height: 34px; margin-top: 4px; }
+
+.sw-insight { display: flex; gap: 14px; align-items: flex-start; margin: 4px 0 16px 0;
+              background: linear-gradient(120deg, #ECFDF5 0%, #EFF6FF 100%);
+              border: 1px solid #CCFBF1; border-radius: 18px; padding: 16px 20px; }
+.sw-insight-icon { width: 42px; height: 42px; flex: 0 0 42px; border-radius: 13px; font-size: 1.25rem;
+                   background: linear-gradient(120deg, #0F766E, #14B8A6); color: #fff;
+                   display: flex; align-items: center; justify-content: center; }
+.sw-insight-title { font-weight: 800; color: var(--sw-text); margin-bottom: 4px; }
+.sw-insight ul { margin: 0; padding-left: 0; list-style: none; color: #334155; font-size: 0.92rem; line-height: 1.7; }
+
+.sw-tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 8px; }
+.sw-tip { background: #fff; border: 1px solid var(--sw-border); border-left: 5px solid var(--sw-primary-2);
+          border-radius: 14px; padding: 13px 16px; font-size: 0.92rem; color: #334155; line-height: 1.55;
+          box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05); }
+
+.sw-rank { display: flex; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid #F1F5F9; }
+.sw-rank:last-child { border-bottom: none; }
+.sw-rank-no { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 10px; background: #CCFBF1; color: #0F766E;
+              font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; }
+.sw-rank:nth-child(1) .sw-rank-no { background: #FEF3C7; color: #B45309; }
+.sw-rank-body { flex: 1; min-width: 0; }
+.sw-rank-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; color: var(--sw-text); font-size: 0.92rem; }
+.sw-rank-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sw-rank-val { color: var(--sw-primary); white-space: nowrap; }
+.sw-bar { height: 7px; background: #E2E8F0; border-radius: 99px; margin: 6px 0 3px 0; overflow: hidden; }
+.sw-bar-fill { height: 100%; background: linear-gradient(90deg, #0F766E, #14B8A6); border-radius: 99px; }
+.sw-rank-sub { font-size: 0.74rem; color: var(--sw-muted); }
+
+.sw-welcome { background: linear-gradient(120deg, #0B3B3A 0%, #0F766E 55%, #14B8A6 100%); color: #fff;
+              border-radius: 24px; padding: 34px 30px; margin: 8px 0 18px 0; text-align: center;
+              box-shadow: 0 14px 34px rgba(15, 118, 110, 0.30); }
+.sw-welcome h2 { color: #fff; font-size: 2rem; font-weight: 800; margin: 0 0 6px 0; padding: 0; }
+.sw-welcome p { color: rgba(255,255,255,0.9); margin: 0 0 16px 0; font-size: 1.02rem; }
+.sw-chip { display: inline-block; background: rgba(255,255,255,0.18); border-radius: 999px;
+           padding: 6px 14px; margin: 4px; font-size: 0.85rem; font-weight: 600; }
+
+.sw-post { background: #fff; border: 1px solid var(--sw-border); border-radius: 20px; overflow: hidden;
+           box-shadow: 0 8px 26px rgba(15, 23, 42, 0.10); max-width: 420px; }
+.sw-post-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+.sw-post-avatar { width: 38px; height: 38px; border-radius: 50%; color: #fff; font-size: 1.1rem;
+                  background: linear-gradient(135deg, #0F766E, #14B8A6);
+                  display: flex; align-items: center; justify-content: center; }
+.sw-post-name { font-weight: 700; font-size: 0.9rem; color: var(--sw-text); line-height: 1.1; }
+.sw-post-sub { font-size: 0.72rem; color: var(--sw-muted); }
+.sw-post-image { height: 190px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+                 gap: 10px; padding: 16px; text-align: center; color: #fff;
+                 background: linear-gradient(135deg, #0B3B3A 0%, #0F766E 50%, #F59E0B 130%); }
+.sw-post-product { font-size: 1.5rem; font-weight: 800; line-height: 1.2; }
+.sw-post-price { background: #fff; color: #0F766E; font-weight: 800; padding: 5px 16px; border-radius: 999px; }
+.sw-post-actions { display: flex; gap: 16px; padding: 10px 14px 2px 14px; font-size: 1.25rem; color: var(--sw-text); }
+.sw-post-caption { padding: 6px 14px 16px 14px; font-size: 0.92rem; line-height: 1.6; color: #1E293B; }
+.sw-tag { color: #2563EB; }
+
+div[data-testid="stChatMessage"] { background: #fff; border: 1px solid var(--sw-border); border-radius: 16px;
+                                   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05); }
+
 /* ---------- phones ---------- */
 @media (max-width: 640px) {
     .block-container { padding: 0.8rem 0.7rem 3rem 0.7rem; }
@@ -1353,6 +1429,9 @@ label[data-testid="stRadioOption"][data-selected="true"] > div > div:first-child
     .sw-hero-date { display: none; }
     .sw-value { font-size: 1.3rem; }
     .sw-kpi { padding: 13px 14px; }
+    .sw-spark { display: none; }
+    .sw-welcome { padding: 24px 18px; }
+    .sw-welcome h2 { font-size: 1.5rem; }
 }
 </style>
 """
@@ -1401,27 +1480,134 @@ CARD_ICONS = {
 }
 
 
-def metric_card(label: str, value: str, hint: str = "", tone: str = "teal") -> str:
+def _safe(text, quote: bool = False) -> str:
+    """Make text safe to place inside HTML."""
+    return html.escape(str(text), quote=quote).replace("$", "&#36;")
+
+
+def _bold(text: str) -> str:
+    """Turn **word** into bold, after making the text safe."""
+    return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", _safe(text))
+
+
+def sparkline(values, color: str) -> str:
+    """A tiny inline line graph (SVG) for a dashboard card."""
+    nums = [float(v) for v in values]
+    if len(nums) < 2 or max(nums) == min(nums):
+        return ""
+    width, height = 96, 34
+    low, high = min(nums), max(nums)
+    step = width / (len(nums) - 1)
+    points = [(i * step, height - 4 - (v - low) / (high - low) * (height - 9)) for i, v in enumerate(nums)]
+    line = " ".join(f"{x:.1f},{y:.1f}" for x, y in points)
+    area = f"0,{height} {line} {width},{height}"
+    return (
+        f'<svg class="sw-spark" viewBox="0 0 {width} {height}" preserveAspectRatio="none">'
+        f'<polygon points="{area}" fill="{color}" fill-opacity="0.13"/>'
+        f'<polyline points="{line}" fill="none" stroke="{color}" stroke-width="2.2" '
+        f'stroke-linejoin="round" stroke-linecap="round"/></svg>'
+    )
+
+
+def metric_card(label: str, value: str, hint: str = "", tone: str = "teal",
+                delta=None, spark=None) -> str:
+    """
+    delta = (percent_change, up_is_good)  -> small green/red chip like  ▲ 12%
+    spark = list of numbers               -> tiny line graph on the right
+    """
     color = CARD_COLORS.get(tone, CARD_COLORS["teal"])
     icon = CARD_ICONS.get(label, "bar-chart")
+    chip = ""
+    if delta is not None:
+        pct, up_is_good = delta
+        good = (pct >= 0) == up_is_good
+        arrow = "▲" if pct >= 0 else "▼"
+        chip = f'<span class="sw-delta {"good" if good else "bad"}">{arrow} {abs(pct):.0f}%</span>'
+    graph = sparkline(spark, color) if spark is not None else ""
     return (
         f'<div class="sw-kpi">'
         f'<div class="sw-kpi-icon" style="background:{color}1F;color:{color}">'
         f'<i class="bi bi-{icon}"></i></div>'
         f'<div class="sw-kpi-body"><div class="sw-label">{label}</div>'
-        f'<div class="sw-value">{value}</div>'
-        f'<div class="sw-hint">{hint or "&nbsp;"}</div></div></div>'
+        f'<div class="sw-value-row"><div class="sw-value">{value}</div>{chip}</div>'
+        f'<div class="sw-hint">{hint or "&nbsp;"}</div></div>{graph}</div>'
     )
 
 
 def metric_row(items: list) -> None:
-    """items = [(label, value, hint, tone), ...]  (hint and tone are optional)"""
+    """items = [(label, value, hint, tone, delta, spark), ...]  (everything after value is optional)"""
     cols = st.columns(len(items))
     for col, item in zip(cols, items):
         label, value = item[0], item[1]
         hint = item[2] if len(item) > 2 else ""
         tone = item[3] if len(item) > 3 else "teal"
-        col.markdown(metric_card(label, value, hint, tone), unsafe_allow_html=True)
+        delta = item[4] if len(item) > 4 else None
+        spark = item[5] if len(item) > 5 else None
+        col.markdown(metric_card(label, value, hint, tone, delta, spark), unsafe_allow_html=True)
+
+
+def insight_card(tips: list, title: str = "Smart insights for you") -> None:
+    """A highlighted banner with a few data-based tips."""
+    items = "".join(f"<li>{_bold(tip)}</li>" for tip in tips)
+    st.markdown(
+        f'<div class="sw-insight"><div class="sw-insight-icon"><i class="bi bi-stars"></i></div>'
+        f'<div><div class="sw-insight-title">{title}</div><ul>{items}</ul></div></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def tip_cards(tips: list) -> None:
+    cards = "".join(f'<div class="sw-tip">{_bold(tip)}</div>' for tip in tips)
+    st.markdown(f'<div class="sw-tips">{cards}</div>', unsafe_allow_html=True)
+
+
+def ranked_list(df: pd.DataFrame, limit: int = 6) -> None:
+    """Best-selling products as a ranked list with progress bars."""
+    if df is None or df.empty:
+        st.info("No product sales in this period.")
+        return
+    top = df.head(limit)
+    biggest = float(top["revenue"].max()) or 1.0
+    rows = ""
+    for rank, row in enumerate(top.itertuples(index=False), start=1):
+        width = max(4, float(row.revenue) / biggest * 100)
+        rows += (
+            f'<div class="sw-rank"><div class="sw-rank-no">{rank}</div><div class="sw-rank-body">'
+            f'<div class="sw-rank-top"><span class="sw-rank-name">{_safe(row.product)}</span>'
+            f'<span class="sw-rank-val">{money(row.revenue)}</span></div>'
+            f'<div class="sw-bar"><div class="sw-bar-fill" style="width:{width:.0f}%"></div></div>'
+            f'<div class="sw-rank-sub">{int(row.units)} sold &nbsp;·&nbsp; profit {money(row.profit)}</div>'
+            f'</div></div>'
+        )
+    st.markdown(f'<div>{rows}</div>', unsafe_allow_html=True)
+
+
+def social_preview(text: str, product: str = "", price=None, language: str = "English") -> None:
+    """Shows the generated text as a social media post (like Instagram or Facebook)."""
+    caption = _safe(text).replace("\n", "<br>")
+    caption = re.sub(r"(#\w+)", r'<span class="sw-tag">\1</span>', caption)
+    direction = "rtl" if language == "Urdu" else "ltr"
+    price_html = f'<div class="sw-post-price">{money(price)}</div>' if price else ""
+    st.markdown(
+        f'<div class="sw-post"><div class="sw-post-head"><div class="sw-post-avatar">'
+        f'<i class="bi bi-bag-check-fill"></i></div><div><div class="sw-post-name">Your Shop</div>'
+        f'<div class="sw-post-sub">Post preview</div></div></div>'
+        f'<div class="sw-post-image"><div class="sw-post-product">{_safe(product)}</div>{price_html}</div>'
+        f'<div class="sw-post-actions"><i class="bi bi-heart"></i><i class="bi bi-chat"></i>'
+        f'<i class="bi bi-send"></i></div>'
+        f'<div class="sw-post-caption" dir="{direction}">{caption}</div></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def welcome_card() -> None:
+    chips = ["Dashboard", "Inventory alerts", "Orders", "Finance", "AI marketing in Urdu"]
+    chip_html = "".join(f'<span class="sw-chip">{c}</span>' for c in chips)
+    st.markdown(
+        f'<div class="sw-welcome"><h2>Welcome to {config.APP_NAME} 🛒</h2>'
+        f'<p>{config.APP_TAGLINE} Your smart assistant for running a small shop.</p>{chip_html}</div>',
+        unsafe_allow_html=True,
+    )
 
 
 BADGE_CLASSES = {
@@ -1437,8 +1623,7 @@ def html_table(df: pd.DataFrame, badges=(), height: int = 440, max_rows: int = 3
         st.info("Nothing to show.")
         return
 
-    def clean(value) -> str:  # make text safe to put inside HTML
-        return html.escape(str(value)).replace("$", "&#36;")
+    clean = _safe  # make text safe to put inside HTML
 
     shown = df.head(max_rows)
     head = "".join(f"<th>{clean(c)}</th>" for c in shown.columns)
@@ -1499,7 +1684,7 @@ def sales_trend(df):
         return None
     fig = go.Figure(go.Scatter(
         x=df["day"], y=df["sales"], mode="lines+markers", name="Sales",
-        line=dict(color=C["primary"], width=3), marker=dict(size=5),
+        line=dict(color=C["primary"], width=3, shape="spline", smoothing=0.7), marker=dict(size=5),
         fill="tozeroy", fillcolor="rgba(15,118,110,0.12)",
         hovertemplate=f"{config.CURRENCY} %{{y:,.0f}}<extra></extra>",
     ))
@@ -1881,21 +2066,60 @@ def fallback_text(product: str, price, language: str, details: str = "") -> str:
 # views/dashboard.py
 # Overview: sales, orders, customers, products and profit.
 
+def _go(page: str) -> None:
+    """Button callback: jump to another page."""
+    st.session_state["nav"] = page
+
+
+def _previous_summary(start: str, end: str, period: str):
+    """Numbers for the period right before this one (for the ▲ ▼ chips)."""
+    if period == "All time":
+        return None
+    first, last = date.fromisoformat(start), date.fromisoformat(end)
+    days = (last - first).days + 1
+    return get_summary((first - timedelta(days=days)).isoformat(),
+                       (first - timedelta(days=1)).isoformat())
+
+
+def _change(now, before):
+    if before is None or before == 0:
+        return None
+    return (now - before) / abs(before) * 100
+
+
 def render_dashboard() -> None:
-    page_header("Dashboard", "Your shop at a glance", "speedometer2")
+    page_header("Welcome back 👋", "Here is how your shop is doing", "speedometer2")
     show_flash()
 
     period = st.selectbox("Period", PERIOD_OPTIONS, index=2, key="dash_period")
     start, end = date_range_for(period)
 
     summary = get_summary(start, end)
+    previous = _previous_summary(start, end, period)
     counts = get_counts()
+    daily = daily_overview(start, end)
+
+    # Quick actions
+    actions = st.columns(4)
+    actions[0].button("🛒 New order", on_click=_go, args=("🛒 Orders",), key="qa_order")
+    actions[1].button("📦 Add product", on_click=_go, args=("📦 Products",), key="qa_product")
+    actions[2].button("👥 Add customer", on_click=_go, args=("👥 Customers",), key="qa_customer")
+    actions[3].button("📣 Create promo", on_click=_go, args=("📣 AI Marketing Assistant",), key="qa_promo")
+
+    insight_card(rule_based_insights()[:3])
+
+    def chip(now_value, key, up_is_good=True):
+        change = _change(now_value, previous[key] if previous else None)
+        return None if change is None else (change, up_is_good)
 
     metric_row([
-        ("Sales", money(summary["sales"]), f"{summary['orders']} order(s) in this period", "teal"),
+        ("Sales", money(summary["sales"]), f"{summary['orders']} order(s) in this period", "teal",
+         chip(summary["sales"], "sales"), daily["sales"].tolist()),
         ("Estimated profit", money(summary["net_profit"]),
-         f"{summary['margin_pct']:.0f}% of sales", "green" if summary["net_profit"] >= 0 else "red"),
-        ("Expenses", money(summary["expenses"]), "Rent, bills, salaries...", "amber"),
+         f"{summary['margin_pct']:.0f}% of sales", "green" if summary["net_profit"] >= 0 else "red",
+         chip(summary["net_profit"], "net_profit"), daily["profit"].tolist()),
+        ("Expenses", money(summary["expenses"]), "Rent, bills, salaries...", "amber",
+         chip(summary["expenses"], "expenses", up_is_good=False), daily["expenses"].tolist()),
     ])
     metric_row([
         ("Customers", f"{counts['customers']:,}", "Saved customers", "blue"),
@@ -1912,7 +2136,7 @@ def render_dashboard() -> None:
     left, right = st.columns([2, 1])
     with left, st.container(border=True):
         st.subheader("Sales trend")
-        fig = sales_trend(daily_overview(start, end))
+        fig = sales_trend(daily)
         if fig:
             show_chart(fig)
         else:
@@ -1927,13 +2151,8 @@ def render_dashboard() -> None:
 
     left, right = st.columns(2)
     with left, st.container(border=True):
-        st.subheader("Top products")
-        top = top_products(start, end)
-        fig = top_products_chart(top)
-        if fig:
-            show_chart(fig)
-        else:
-            st.info("No product sales in this period.")
+        st.subheader("🏆 Best sellers")
+        ranked_list(top_products(start, end))
     with right, st.container(border=True):
         st.subheader("Recent orders")
         recent = recent_orders()
@@ -2575,8 +2794,7 @@ def render_ai_assistant() -> None:
 
     st.subheader("💡 Smart insights")
     st.caption("These tips are calculated from your data and work even without AI.")
-    for tip in rule_based_insights():
-        st.markdown(f"- {tip}")
+    tip_cards(rule_based_insights())
 
     st.divider()
     st.subheader("💬 Ask the AI")
@@ -2674,7 +2892,8 @@ def render_ai_marketing() -> None:
                 text, used_ai, note = generate(
                     product_name.strip(), price, content_type, language, tone, details, hashtags)
             st.session_state["mk_output"] = text
-            st.session_state["mk_meta"] = {"language": language, "used_ai": used_ai, "note": note}
+            st.session_state["mk_meta"] = {"language": language, "used_ai": used_ai, "note": note,
+                                           "product": product_name.strip(), "price": price}
 
     if "mk_output" in st.session_state:
         meta = st.session_state.get("mk_meta", {})
@@ -2682,16 +2901,14 @@ def render_ai_marketing() -> None:
         if meta.get("note"):
             st.warning(meta["note"])
 
-        if meta.get("language") == "Urdu":
-            safe = html.escape(st.session_state["mk_output"]).replace("\n", "<br>")
-            st.markdown(
-                f'<div dir="rtl" style="font-size:1.25rem;line-height:2;padding:12px 16px;'
-                f'border:1px solid #E2E8F0;border-radius:12px;background:#F8FAFC">{safe}</div>',
-                unsafe_allow_html=True)
-
-        st.text_area("You can edit the text before copying it", key="mk_output", height=220)
-        st.download_button("⬇️ Download as text file", st.session_state["mk_output"].encode("utf-8"),
-                           "shopwise_marketing.txt", "text/plain")
+        edit_col, preview_col = st.columns(2)
+        with edit_col:
+            st.text_area("You can edit the text before copying it", key="mk_output", height=300)
+            st.download_button("⬇️ Download as text file", st.session_state["mk_output"].encode("utf-8"),
+                               "shopwise_marketing.txt", "text/plain")
+        with preview_col:
+            social_preview(st.session_state["mk_output"], meta.get("product", ""),
+                           meta.get("price"), meta.get("language", "English"))
 
 
 # ==========================================================================
@@ -2767,12 +2984,17 @@ def main() -> None:
     choice = sidebar()
 
     if database_is_empty():
-        st.info("👋 Welcome to ShopWise AI! Your shop is empty. Add your own products, "
-                "or load sample data to explore the app.")
+        on_dashboard = choice == "📊 Dashboard"
+        if on_dashboard:
+            welcome_card()
+        else:
+            st.info("👋 Your shop is empty. Add your own data, or load sample data to explore.")
         if st.button("🎁 Load demo data", type="primary", key="load_demo"):
             seed_demo_data()
             flash("✅ Demo data loaded. Explore every page!")
             st.rerun()
+        if on_dashboard:
+            st.stop()
 
     try:
         PAGES[choice]()
